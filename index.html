@@ -1,0 +1,1116 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#101827">
+<title>GURDINI OS 3.2 CLEAN</title>
+
+<style>
+:root{
+ --accent:#1687ff;
+ --bg:#101827;
+ --panel:rgba(20,31,49,.96);
+ --text:#fff;
+ --muted:#9aabc1;
+ --task-height:54px;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:Segoe UI,Arial,sans-serif;
+ overflow:hidden;user-select:none;
+}
+button,input,textarea{font:inherit}
+button{
+ color:white;background:#ffffff12;
+ border:1px solid #ffffff24;border-radius:9px;
+ padding:10px 13px;cursor:pointer;
+}
+button:active{background:#ffffff35;transform:scale(.97)}
+input,textarea{
+ background:#09111e;color:white;border:1px solid #ffffff30;
+ padding:11px;border-radius:8px;outline:none;
+ max-width:100%;
+}
+input:focus,textarea:focus{border-color:var(--accent)}
+.hidden{display:none!important}
+.muted{color:var(--muted);font-size:12px}
+h2{font-size:20px;margin:5px 0 15px}
+h3{font-size:15px;margin:5px 0 10px}
+hr{border:0;border-top:1px solid #ffffff20;margin:14px 0}
+
+/* ЗАПУСК */
+#boot{
+ position:fixed;inset:0;background:#05080e;z-index:10000;
+ display:flex;align-items:center;justify-content:center;
+ flex-direction:column;text-align:center;
+}
+.boot-logo{font-size:clamp(35px,8vw,60px);font-weight:900;letter-spacing:5px}
+.boot-sub{color:#8193ae;margin:15px}
+.loader{width:180px;height:4px;background:#222;margin-top:25px;overflow:hidden}
+.loader:after{
+ content:"";display:block;width:40%;height:100%;
+ background:var(--accent);animation:load 1s infinite;
+}
+@keyframes load{to{transform:translateX(300%)}}
+
+/* РАБОЧИЙ СТОЛ */
+#desktop{
+ position:fixed;inset:0;
+ background:radial-gradient(circle at 70% 20%,#174b7a,#111b31 55%,#090f1b);
+}
+#brand{position:absolute;top:22px;left:25px;font-size:22px;font-weight:800}
+#brand small{display:block;color:#a9bad0;font-size:11px;font-weight:400}
+#desktopIcons{
+ position:absolute;top:100px;left:18px;bottom:calc(var(--task-height) + 12px);
+ width:190px;max-height:calc(100% - 125px);
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ grid-auto-rows:minmax(76px,auto);align-content:start;gap:7px;
+ padding:4px;overflow-y:auto;overflow-x:hidden;
+ scrollbar-width:thin;scrollbar-color:#ffffff35 transparent;
+}
+ .desk-icon{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ text-align:center;padding:9px 5px;border:1px solid transparent;
+ border-radius:12px;cursor:pointer;font-size:12px;line-height:1.25;
+ min-width:0;min-height:76px;overflow:hidden;overflow-wrap:anywhere;
+ transition:background .16s ease,border-color .16s ease,transform .16s ease;
+}
+.desk-icon span{
+ display:grid;place-items:center;width:42px;height:42px;
+ font-size:27px;margin:0 auto 6px;border-radius:12px;
+ background:linear-gradient(145deg,#ffffff20,#ffffff08);flex:0 0 auto;
+}
+.desk-icon:hover{background:#ffffff18;border-color:#ffffff20;transform:translateY(-1px)}
+.desk-icon:active{background:#ffffff2b}
+
+/* ПАНЕЛЬ ЗАДАЧ */
+#taskbar{
+ position:absolute;bottom:0;left:0;right:0;height:var(--task-height);
+ display:flex;align-items:center;gap:8px;padding:0 12px;
+ background:#101827ed;backdrop-filter:blur(20px);
+ border-top:1px solid #ffffff20;z-index:5000;
+}
+#startBtn{font-size:21px;color:var(--accent);padding:7px 12px}
+#taskApps{display:flex;gap:5px;flex:1;overflow:auto}
+.task-app{font-size:12px;white-space:nowrap;padding:8px}
+#clock{text-align:right;font-size:12px;min-width:75px}
+#mobileNav{display:none}
+
+/* МЕНЮ */
+.popup{
+ display:none;position:absolute;bottom:62px;
+ background:var(--panel);backdrop-filter:blur(20px);
+ border:1px solid #ffffff25;border-radius:14px;
+ padding:15px;z-index:6000;
+ box-shadow:0 15px 50px #0008;
+}
+#startMenu{left:10px;width:min(330px,94vw)}
+#notifications{right:10px;width:min(330px,94vw);max-height:65vh;overflow:auto}
+.menu-grid{
+ display:grid;grid-template-columns:repeat(3,1fr);
+ gap:8px;margin-top:12px;
+}
+.menu-app{
+ padding:12px 3px;text-align:center;border-radius:10px;
+ cursor:pointer;background:#ffffff0b;font-size:12px;
+}
+.menu-app span{display:block;font-size:25px;margin-bottom:6px}
+.menu-app:hover{background:#ffffff20}
+
+/* ОКНА */
+.window{
+ position:absolute;top:90px;left:180px;
+ width:650px;height:440px;min-width:270px;min-height:180px;
+ background:#172235;border:1px solid #ffffff35;
+ border-radius:12px;box-shadow:0 20px 70px #0009;
+ overflow:hidden;resize:both;z-index:100;
+}
+.win-head{
+ height:43px;background:#202e43;display:flex;
+ align-items:center;padding:0 10px;gap:9px;
+ cursor:move;touch-action:none;
+}
+.win-title{flex:1;font-size:13px;overflow:hidden;text-overflow:ellipsis}
+.win-controls{display:flex;gap:4px}
+.win-controls button{padding:5px 10px}
+.win-body{
+ height:calc(100% - 43px);padding:14px;overflow:auto;
+ overscroll-behavior:contain;
+}
+.app-grid{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));
+ gap:10px;
+}
+.card{
+ background:#ffffff0c;border:1px solid #ffffff16;
+ border-radius:11px;padding:13px;min-width:0;
+}
+.card button{margin-top:7px}
+.fullscreen-window{
+ left:0!important;top:0!important;width:100%!important;
+ height:calc(100% - var(--task-height))!important;
+ border-radius:0!important;resize:none!important;
+}
+
+/* ТЕРМИНАЛ */
+.terminal{
+ background:#050a12;color:#b8ffbd;height:100%;
+ padding:12px;font-family:Consolas,monospace;
+ overflow:auto;user-select:text;
+}
+.term-line{margin-bottom:6px;white-space:pre-wrap;overflow-wrap:anywhere}
+.term-input{display:flex;gap:6px;margin-top:8px}
+.term-input input{flex:1;min-width:0;font-family:Consolas}
+
+/* БЛОКИРОВКА */
+#lock{
+ display:none;position:fixed;inset:0;z-index:9000;
+ background:linear-gradient(135deg,#0b172a,#123c61);
+ align-items:center;justify-content:center;text-align:center;
+}
+.lock-box{
+ width:min(350px,90%);padding:30px;
+ background:#ffffff12;border:1px solid #ffffff30;
+ border-radius:20px;backdrop-filter:blur(20px);
+}
+.lock-avatar{font-size:60px}
+.lock-box input{width:100%;margin:15px 0}
+#lockError{color:#ff7373;font-size:12px;min-height:20px}
+
+/* МОБИЛЬНЫЙ РЕЖИМ */
+@media(max-width:700px){
+ #brand{top:15px;left:16px;font-size:19px}
+ #desktopIcons{
+ top:82px;left:10px;right:10px;bottom:calc(68px + env(safe-area-inset-bottom) + 8px);
+ width:auto;max-height:none;grid-template-columns:repeat(4,minmax(0,1fr));
+ grid-auto-rows:minmax(68px,auto);gap:4px;padding:2px;
+ overflow-y:auto;overflow-x:hidden;
+ }
+  .desk-icon{font-size:11px;padding:7px 2px;min-height:68px}
+ .desk-icon span{width:38px;height:38px;font-size:25px;margin-bottom:5px}
+ #taskbar{
+  height:68px;padding:5px 10px;
+  padding-bottom:max(5px,env(safe-area-inset-bottom));
+ }
+ #startBtn{display:none}
+ #taskApps{display:none}
+ #clock{margin-left:auto}
+ #mobileNav{
+  display:flex;flex:1;justify-content:space-around;gap:5px;
+ }
+ #mobileNav button{
+  flex:1;padding:9px 3px;font-size:19px;
+  border:0;background:transparent;
+ }
+ .popup{bottom:75px}
+ #startMenu{
+  left:8px;right:8px;bottom:76px;width:auto;
+  max-height:75vh;overflow:auto;
+ }
+ #notifications{bottom:76px}
+ .menu-grid{grid-template-columns:repeat(3,1fr)}
+ .window{
+  left:0!important;top:0!important;
+  width:100%!important;height:calc(100% - 68px)!important;
+  min-width:0;min-height:0;
+  border-radius:0;resize:none;
+ }
+ .win-head{height:48px;cursor:default}
+ .win-controls button{padding:7px 12px}
+ .win-body{height:calc(100% - 48px);padding:13px}
+ .window.minimized{display:none}
+ button{min-height:39px}
+ input{font-size:16px}
+}
+@media(min-width:701px) and (max-width:1000px){
+ .window{width:75vw;height:65vh}
+ #desktopIcons{grid-template-columns:repeat(2,minmax(0,1fr));width:190px}
+}
+@media(orientation:landscape) and (max-width:700px){
+ #desktopIcons{
+ grid-template-columns:repeat(6,minmax(0,1fr));top:62px;
+ bottom:calc(68px + env(safe-area-inset-bottom) + 6px);
+ grid-auto-rows:minmax(58px,auto);
+ }
+  .desk-icon{padding:4px 2px;min-height:58px}
+ .desk-icon span{width:32px;height:32px;font-size:21px;margin-bottom:3px}
+}
+
+/* GURDINI OS 3.2 CLEAN */
+html,body{width:100%;height:100%;max-width:100%;overflow:hidden}
+#desktop{width:100%;height:100%;overflow:hidden}
+button{transition:background .15s ease,border-color .15s ease,transform .15s ease}
+button:hover{border-color:#ffffff45;background:#ffffff1c}
+.popup{max-width:calc(100vw - 16px)}
+.window{max-width:100vw;max-height:calc(100dvh - var(--task-height));min-width:0}
+.win-head,.win-body{min-width:0}
+.win-title{min-width:0}
+.app-grid>*{min-width:0}
+.card{overflow-wrap:anywhere}
+input,textarea,select{min-width:0;max-width:100%}
+#clock{flex:0 0 auto}
+.browser-toolbar{display:flex;align-items:stretch;gap:6px;min-width:0;width:100%}
+.browser-toolbar input{flex:1 1 100px;width:0;min-width:0}
+.browser-toolbar button{flex:0 0 auto;white-space:nowrap;padding-left:11px;padding-right:11px}
+#browserFrame{display:block;flex:1 1 auto;width:100%;height:auto;min-height:120px;
+ min-width:0;border:0;border-radius:9px;margin:0;background:#fff}
+@media(max-width:700px){
+ #desktopIcons{scrollbar-width:none}
+ #desktopIcons::-webkit-scrollbar{display:none}
+ .window{max-width:100vw;max-height:calc(100dvh - 68px)}
+ .win-body{overflow-x:hidden}
+}
+
+</style>
+</head>
+<body>
+
+<div id="boot">
+ <div class="boot-logo">GURDINI</div>
+ <div class="boot-sub">OPERATING SYSTEM 3.2 CLEAN</div>
+ <div class="loader"></div>
+ <div class="boot-sub" id="bootText">Initializing system...</div>
+</div>
+
+<div id="desktop">
+ <div id="brand">GURDINI OS <small>3.2 CLEAN</small></div>
+ <div id="desktopIcons"></div>
+
+ <div id="taskbar">
+  <button id="startBtn" onclick="toggleStart()">⊞</button>
+  <div id="taskApps"></div>
+
+  <div id="mobileNav">
+   <button onclick="toggleStart()" title="Приложения">⊞</button>
+   <button onclick="openApp('files')" title="Файлы">📁</button>
+   <button onclick="openApp('settings')" title="Настройки">⚙️</button>
+   <button onclick="toggleNotifications()" title="Уведомления">🔔</button>
+  </div>
+
+  <button class="desktopOnly" onclick="toggleNotifications()">🔔</button>
+  <div id="clock"></div>
+ </div>
+
+ <div class="popup" id="startMenu">
+  <h3>GURDINI MENU</h3>
+  <div class="muted" id="startUser"></div>
+  <div class="menu-grid" id="menuGrid"></div>
+  <hr>
+  <button onclick="lockScreen()">🔒 Заблокировать</button>
+  <button onclick="openApp('settings');toggleStart()">⚙ Настройки</button>
+ </div>
+
+ <div class="popup" id="notifications">
+  <h3>🔔 Уведомления</h3>
+  <div id="notificationList" class="muted">Пока уведомлений нет.</div>
+  <button onclick="clearNotifications()">Очистить</button>
+ </div>
+</div>
+
+<div id="lock">
+ <div class="lock-box">
+  <div class="lock-avatar">👤</div>
+  <h2 id="lockUser">Administrator</h2>
+  <div id="lockTime"></div>
+  <input id="lockPassword" type="password" placeholder="Введите пароль">
+  <div id="lockError"></div>
+  <button onclick="unlock()">Разблокировать</button>
+ </div>
+</div>
+
+<script>
+"use strict";
+
+const $=id=>document.getElementById(id);
+
+const APPS={
+ terminal:{name:"Терминал",icon:"⌨️"},
+ files:{name:"Файлы",icon:"📁"},
+ settings:{name:"Настройки",icon:"⚙️"},
+ calculator:{name:"Калькулятор",icon:"🧮"},
+ browser:{name:"Браузер",icon:"🌐"},
+ music:{name:"Музыка",icon:"🎵"},
+ games:{name:"Игры",icon:"🎮"},
+ monitor:{name:"Монитор",icon:"📊"},
+ notes:{name:"Блокнот",icon:"📝"},
+ store:{name:"Gurdini Store",icon:"🏪"},
+ profile:{name:"Профили",icon:"👤"}
+};
+
+let windows={};
+let zIndex=100;
+let notifications=[];
+let currentUser=localStorage.getItem("g_user")||"Administrator";
+let password=localStorage.getItem("g_password")||"1234";
+let accent=localStorage.getItem("g_accent")||"#1687ff";
+let wallpaper=localStorage.getItem("g_wallpaper")||"default";
+
+let files=readJSON("g_files",{
+ "Документы":[],
+ "Загрузки":[],
+ "Рабочий стол":[]
+});
+let appsData=readJSON("g_data",{});
+let customApps=readJSON("g_custom",{});
+let installed=readJSON("g_apps",[]);
+
+function readJSON(key,fallback){
+ try{return JSON.parse(localStorage.getItem(key))??fallback}
+ catch{return fallback}
+}
+function save(){
+ localStorage.setItem("g_files",JSON.stringify(files));
+ localStorage.setItem("g_data",JSON.stringify(appsData));
+ localStorage.setItem("g_custom",JSON.stringify(customApps));
+ localStorage.setItem("g_apps",JSON.stringify(installed));
+}
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+function isMobile(){return matchMedia("(max-width:700px)").matches}
+
+document.documentElement.style.setProperty("--accent",accent);
+
+/* ОБОИ */
+function changeWallpaper(w){
+ wallpaper=w;
+ localStorage.setItem("g_wallpaper",w);
+ const backgrounds={
+  default:"radial-gradient(circle at 70% 20%,#174b7a,#111b31 55%,#090f1b)",
+  blue:"linear-gradient(135deg,#071d42,#1267a5)",
+  purple:"linear-gradient(135deg,#241044,#753c9b)",
+  black:"linear-gradient(135deg,#050505,#202020)"
+ };
+ $("desktop").style.background=backgrounds[w]||backgrounds.default;
+}
+
+/* ЧАСЫ */
+function clock(){
+ const now=new Date();
+ $("clock").innerHTML=now.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+
+ "<br>"+now.toLocaleDateString();
+ $("lockTime").textContent=now.toLocaleString();
+}
+setInterval(clock,1000);
+clock();
+
+/* УВЕДОМЛЕНИЯ */
+function notify(message){
+ notifications.unshift({message,time:new Date().toLocaleTimeString()});
+ notifications=notifications.slice(0,25);
+ renderNotifications();
+}
+function renderNotifications(){
+ $("notificationList").innerHTML=notifications.length?
+ notifications.map(n=>`
+ <div class="card">
+  <b>${escapeHTML(n.message)}</b>
+  <div class="muted">${n.time}</div>
+ </div>`).join(""):"Пока уведомлений нет.";
+}
+function clearNotifications(){
+ notifications=[];
+ renderNotifications();
+}
+function toggleNotifications(){
+ $("notifications").style.display=
+ $("notifications").style.display==="block"?"none":"block";
+ $("startMenu").style.display="none";
+}
+function toggleStart(){
+ $("startMenu").style.display=
+ $("startMenu").style.display==="block"?"none":"block";
+ $("notifications").style.display="none";
+}
+
+/* БЛОКИРОВКА */
+function lockScreen(){
+ $("startMenu").style.display="none";
+ $("notifications").style.display="none";
+ $("lock").style.display="flex";
+ $("lockUser").textContent=currentUser;
+ $("lockPassword").value="";
+ $("lockError").textContent="";
+ $("lockPassword").focus();
+}
+function unlock(){
+ if($("lockPassword").value===password){
+  $("lock").style.display="none";
+  notify("Экран разблокирован");
+ }else{
+  $("lockError").textContent="Неверный пароль!";
+  $("lockPassword").value="";
+ }
+}
+$("lockPassword").addEventListener("keydown",e=>{
+ if(e.key==="Enter")unlock();
+});
+
+/* КЛАВИАТУРА */
+document.addEventListener("keydown",e=>{
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="l"){
+  e.preventDefault();lockScreen();
+ }
+ if(e.key==="Escape"){
+  $("startMenu").style.display="none";
+  $("notifications").style.display="none";
+ }
+});
+
+/* РАБОЧИЙ СТОЛ */
+function renderDesktop(){
+ $("desktopIcons").innerHTML=Object.entries(APPS).map(([id,a])=>`
+  <div class="desk-icon" ondblclick="openApp('${id}')" onclick="mobileOpen('${id}')">
+   <span>${a.icon}</span>${a.name}
+  </div>
+ `).join("");
+
+ $("menuGrid").innerHTML=Object.entries(APPS).map(([id,a])=>`
+  <div class="menu-app" onclick="openApp('${id}');toggleStart()">
+   <span>${a.icon}</span>${a.name}
+  </div>
+ `).join("");
+
+ $("startUser").textContent="Пользователь: "+currentUser;
+}
+function mobileOpen(id){
+ if(isMobile())openApp(id);
+}
+
+/* ОКНА */
+function openApp(id){
+ if(!APPS[id]&&!customApps[id])return;
+
+ if(windows[id]){
+  windows[id].style.display="block";
+  windows[id].style.zIndex=++zIndex;
+  return;
+ }
+
+ const app=APPS[id]||{name:customApps[id].name,icon:"📦"};
+ const win=document.createElement("div");
+ win.className="window";
+ win.dataset.app=id;
+ win.style.zIndex=++zIndex;
+
+ if(!isMobile()){
+  win.style.left=(100+Object.keys(windows).length*25)%Math.max(120,innerWidth-300)+"px";
+  win.style.top=(75+Object.keys(windows).length*20)%Math.max(100,innerHeight-250)+"px";
+ }
+
+ win.innerHTML=`
+  <div class="win-head">
+   <span>${app.icon}</span>
+   <div class="win-title">${escapeHTML(app.name)}</div>
+   <div class="win-controls">
+    <button onclick="minimizeApp('${id}')">−</button>
+    <button onclick="maximizeApp('${id}')">□</button>
+    <button onclick="closeApp('${id}')">×</button>
+   </div>
+  </div>
+  <div class="win-body" id="body-${id}"></div>`;
+
+ $("desktop").appendChild(win);
+ windows[id]=win;
+ makeDraggable(win);
+ renderApp(id);
+ renderTaskbar();
+}
+function closeApp(id){
+ if(windows[id])windows[id].remove();
+ delete windows[id];
+ renderTaskbar();
+}
+function minimizeApp(id){
+ if(windows[id])windows[id].style.display="none";
+}
+function maximizeApp(id){
+ const w=windows[id];
+ if(!w)return;
+
+ if(isMobile()){
+  w.classList.toggle("fullscreen-window");
+  return;
+ }
+
+ if(w.dataset.max==="1"){
+  w.style.cssText=w.dataset.old;
+  w.dataset.max="0";
+ }else{
+  w.dataset.old=w.style.cssText;
+  w.style.left="0";w.style.top="0";
+  w.style.width="100%";w.style.height="calc(100% - 54px)";
+  w.dataset.max="1";
+ }
+}
+function renderTaskbar(){
+ $("taskApps").innerHTML=Object.keys(windows).map(id=>`
+ <button class="task-app" onclick="minimizeApp('${id}');windows['${id}'].style.display='block';windows['${id}'].style.zIndex=++zIndex">
+ ${(APPS[id]||{icon:"📦"}).icon}
+ </button>`).join("");
+}
+
+/* ПЕРЕТАСКИВАНИЕ МЫШЬЮ И ПАЛЬЦЕМ */
+function makeDraggable(win){
+ const head=win.querySelector(".win-head");
+ let active=false,dx=0,dy=0;
+
+ head.addEventListener("pointerdown",e=>{
+  if(isMobile())return;
+  if(e.target.closest("button"))return;
+  active=true;
+  dx=e.clientX-win.offsetLeft;
+  dy=e.clientY-win.offsetTop;
+  win.style.zIndex=++zIndex;
+  head.setPointerCapture(e.pointerId);
+ });
+ head.addEventListener("pointermove",e=>{
+  if(!active)return;
+  win.style.left=Math.max(0,e.clientX-dx)+"px";
+  win.style.top=Math.max(0,e.clientY-dy)+"px";
+ });
+ head.addEventListener("pointerup",()=>active=false);
+ head.addEventListener("pointercancel",()=>active=false);
+}
+
+/* ПРИЛОЖЕНИЯ */
+function body(id){return $("body-"+id)}
+function renderApp(id){
+ const b=body(id);
+ if(!b)return;
+
+ if(customApps[id]){
+  b.innerHTML=`
+   <h2>${escapeHTML(customApps[id].name)}</h2>
+   <p>${escapeHTML(customApps[id].description||"Приложение Gurdini")}</p>
+   <div>${escapeHTML(customApps[id].content||"Приложение установлено.")}</div>`;
+  return;
+ }
+
+ switch(id){
+  case "terminal":terminalUI(b);break;
+  case "files":filesUI(b);break;
+  case "settings":settingsUI(b);break;
+  case "calculator":calculatorUI(b);break;
+  case "browser":browserUI(b);break;
+  case "music":musicUI(b);break;
+  case "games":gamesUI(b);break;
+  case "monitor":monitorUI(b);break;
+  case "notes":notesUI(b);break;
+  case "store":storeUI(b);break;
+  case "profile":profileUI(b);break;
+ }
+}
+
+/* ТЕРМИНАЛ */
+function terminalUI(b){
+ b.style.padding="0";
+ b.innerHTML=`
+ <div class="terminal" id="terminalOutput">
+  <div class="term-line">GURDINI TERMINAL 3.2</div>
+  <div class="term-line">Введите help для списка команд.</div>
+  <div class="term-input">
+   <span>GURDINI&gt;</span>
+   <input id="termInput" autocomplete="off">
+  </div>
+ </div>`;
+
+ $("termInput").addEventListener("keydown",e=>{
+  if(e.key==="Enter"){
+   const cmd=e.target.value.trim();
+   e.target.value="";
+   runCommand(cmd);
+  }
+ });
+}
+function termPrint(s){
+ const out=$("terminalOutput");
+ if(!out)return;
+ const line=document.createElement("div");
+ line.className="term-line";
+ line.textContent=s;
+ out.insertBefore(line,out.querySelector(".term-input"));
+ out.scrollTop=out.scrollHeight;
+}
+function runCommand(raw){
+ const p=raw.split(" ");
+ const cmd=(p.shift()||"").toLowerCase();
+ const arg=p.join(" ");
+
+ switch(cmd){
+  case "":break;
+  case "help":termPrint("help, clear, date, time, whoami, version, apps, lock, open [app], echo [text], ls, mkdir [name], notify [text], reboot");break;
+  case "clear":
+   $("terminalOutput").querySelectorAll(".term-line").forEach((e,i)=>{if(i>0)e.remove()});
+   break;
+  case "date":termPrint(new Date().toLocaleDateString());break;
+  case "time":termPrint(new Date().toLocaleTimeString());break;
+  case "whoami":termPrint(currentUser);break;
+  case "version":termPrint("GURDINI OS 3.2 CLEAN");break;
+  case "apps":termPrint(Object.keys(APPS).join(", "));break;
+  case "lock":lockScreen();break;
+  case "open":
+   if(APPS[arg]||customApps[arg])openApp(arg);
+   else termPrint("Приложение не найдено");
+   break;
+  case "echo":termPrint(arg);break;
+  case "ls":termPrint(Object.keys(files).join(" | "));break;
+  case "mkdir":
+   if(arg){files[arg]=files[arg]||[];save();termPrint("Папка создана: "+arg)}
+   break;
+  case "notify":notify(arg);termPrint("Уведомление отправлено");break;
+  case "reboot":location.reload();break;
+  default:termPrint("Неизвестная команда: "+cmd);
+ }
+}
+
+/* ФАЙЛЫ */
+function filesUI(b){
+ b.innerHTML=`
+ <h2>📁 Файловый менеджер</h2>
+ <p class="muted">Виртуальная файловая система Gurdini</p>
+ <button onclick="newFolder()">＋ Папка</button>
+ <button onclick="newFile()">＋ Файл</button>
+ <div class="app-grid" id="fileList"></div>`;
+ renderFiles();
+}
+function renderFiles(){
+ const el=$("fileList");
+ if(!el)return;
+ el.innerHTML=Object.entries(files).map(([folder,items])=>`
+  <div class="card">
+   <h3>📁 ${escapeHTML(folder)}</h3>
+   ${items.map((f,i)=>`
+    <div style="margin-top:8px">
+     📄 ${escapeHTML(f.name)}
+     <button onclick="editFile('${escapeHTML(folder)}',${i})">Открыть</button>
+     <button onclick="deleteFile('${escapeHTML(folder)}',${i})">×</button>
+    </div>`).join("")}
+   <div class="muted">${items.length} файлов</div>
+  </div>`).join("");
+}
+function newFolder(){
+ const n=prompt("Название папки:");
+ if(!n)return;
+ files[n]=files[n]||[];
+ save();renderFiles();notify("Папка создана: "+n);
+}
+function newFile(){
+ const folder=prompt("Папка:","Документы");
+ if(!folder)return;
+ files[folder]=files[folder]||[];
+ const name=prompt("Название файла:","Новый файл.txt");
+ if(!name)return;
+ files[folder].push({name,content:""});
+ save();renderFiles();
+}
+function editFile(folder,index){
+ const f=files[folder][index];
+ const value=prompt("Содержимое файла:",f.content||"");
+ if(value===null)return;
+ f.content=value;save();notify("Файл сохранён");
+}
+function deleteFile(folder,index){
+ if(!confirm("Удалить файл?"))return;
+ files[folder].splice(index,1);
+ save();renderFiles();
+}
+
+/* НАСТРОЙКИ */
+function settingsUI(b){
+ b.innerHTML=`
+ <h2>⚙️ Настройки</h2>
+ <div class="app-grid">
+  <div class="card">
+   <h3>🔐 Безопасность</h3>
+   <p class="muted">Пароль экрана блокировки</p>
+   <input id="newPass" type="password" placeholder="Новый пароль">
+   <button onclick="changePassword()">Изменить пароль</button>
+  </div>
+  <div class="card">
+   <h3>🎨 Цвет интерфейса</h3>
+   <input type="color" id="accentInput" value="${accent}">
+   <button onclick="changeAccent()">Применить</button>
+  </div>
+  <div class="card">
+   <h3>🖼️ Обои</h3>
+   <button onclick="changeWallpaper('default')">Синие</button>
+   <button onclick="changeWallpaper('blue')">Голубые</button>
+   <button onclick="changeWallpaper('purple')">Фиолетовые</button>
+   <button onclick="changeWallpaper('black')">Чёрные</button>
+  </div>
+  <div class="card">
+   <h3>💾 Данные</h3>
+   <button onclick="exportData()">Экспорт</button>
+   <button onclick="importData()">Импорт</button>
+   <button onclick="resetSystem()">Сброс</button>
+  </div>
+  <div class="card">
+   <h3>📱 Режим</h3>
+   <p>${isMobile()?"Мобильный интерфейс":"Компьютерный интерфейс"}</p>
+   <p class="muted">Режим выбирается автоматически по ширине экрана.</p>
+  </div>
+  <div class="card">
+   <h3>ℹ️ О системе</h3>
+   <p>GURDINI OS 3.2 CLEAN</p>
+   <p class="muted">Browser-based operating system</p>
+  </div>
+ </div>`;
+}
+function changePassword(){
+ const p=$("newPass").value;
+ if(p.length<4){alert("Минимум 4 символа");return}
+ password=p;
+ localStorage.setItem("g_password",p);
+ $("newPass").value="";
+ notify("Пароль изменён");
+}
+function changeAccent(){
+ accent=$("accentInput").value;
+ document.documentElement.style.setProperty("--accent",accent);
+ localStorage.setItem("g_accent",accent);
+}
+function exportData(){
+ const data={files,appsData,customApps,installed,user:currentUser};
+ download("gurdini_backup.json",JSON.stringify(data,null,2));
+}
+function importData(){
+ const inp=document.createElement("input");
+ inp.type="file";inp.accept=".json";
+ inp.onchange=()=>{
+  const reader=new FileReader();
+  reader.onload=()=>{
+   try{
+    const d=JSON.parse(reader.result);
+    files=d.files||files;
+    appsData=d.appsData||{};
+    customApps=d.customApps||{};
+    installed=d.installed||[];
+    save();location.reload();
+   }catch{alert("Ошибка файла")}
+  };
+  reader.readAsText(inp.files[0]);
+ };
+ inp.click();
+}
+function resetSystem(){
+ if(confirm("Удалить данные Gurdini OS?")){
+  ["g_files","g_data","g_custom","g_apps"].forEach(k=>localStorage.removeItem(k));
+  location.reload();
+ }
+}
+function download(name,content){
+ const a=document.createElement("a");
+ const url=URL.createObjectURL(new Blob([content],{type:"application/json"}));
+ a.href=url;a.download=name;a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+/* КАЛЬКУЛЯТОР */
+function calculatorUI(b){
+ b.innerHTML=`
+ <h2>🧮 Калькулятор</h2>
+ <input id="calcDisplay" style="width:100%;font-size:25px;text-align:right" value="0" readonly>
+ <div class="app-grid" style="margin-top:12px">
+ ${["7","8","9","/","4","5","6","*","1","2","3","-","0",".","C","+","(",")","="].map(x=>
+ `<button style="font-size:20px" onclick="calcPress('${x}')">${x}</button>`).join("")}
+ </div>`;
+}
+function calcPress(x){
+ const d=$("calcDisplay");
+ if(!d)return;
+ if(x==="C"){d.value="0";return}
+ if(x==="="){
+  try{
+   if(!/^[0-9+\-*/(). ]+$/.test(d.value))throw 0;
+   const result=Function('"use strict";return ('+d.value+')')();
+   if(!Number.isFinite(result))throw 0;
+   d.value=result;
+  }catch{d.value="Ошибка"}
+  return;
+ }
+ d.value=d.value==="0"||d.value==="Ошибка"?x:d.value+x;
+}
+
+/* БРАУЗЕР */
+function browserUI(b){
+ b.style.display="flex";
+ b.style.flexDirection="column";
+ b.style.gap="9px";
+ b.style.overflow="hidden";
+ b.innerHTML=`
+ <div style="flex:0 0 auto;min-width:0">
+  <h2 style="margin-bottom:5px">🌐 Gurdini Browser</h2>
+  <p class="muted" style="margin:0 0 9px">Некоторые сайты блокируют открытие внутри приложения.</p>
+  <div class="browser-toolbar">
+   <input id="browserUrl" value="https://example.com" aria-label="Адрес сайта">
+   <button onclick="browse()">Перейти</button>
+   <button onclick="externalBrowse()" title="Открыть в новой вкладке">↗</button>
+  </div>
+ </div>
+ <iframe id="browserFrame" title="Окно браузера"
+  sandbox="allow-forms allow-scripts allow-same-origin allow-popups"
+  src="https://example.com"></iframe>`;
+}
+function getBrowserURL(){
+ let url=$("browserUrl").value.trim();
+ if(!/^https?:\/\//i.test(url))url="https://"+url;
+ return url;
+}
+function browse(){
+ const url=getBrowserURL();
+ $("browserUrl").value=url;
+ $("browserFrame").src=url;
+}
+function externalBrowse(){
+ window.open(getBrowserURL(),"_blank");
+}
+
+/* МУЗЫКА */
+function musicUI(b){
+ b.innerHTML=`
+ <h2>🎵 Gurdini Music</h2>
+ <div class="card">
+  <h3>Локальный музыкальный плеер</h3>
+  <input id="musicFile" type="file" accept="audio/*">
+  <audio id="audioPlayer" controls style="width:100%;margin-top:15px"></audio>
+  <p class="muted">Выбери музыку на устройстве.</p>
+ </div>`;
+ $("musicFile").onchange=e=>{
+  const file=e.target.files[0];
+  if(file)$("audioPlayer").src=URL.createObjectURL(file);
+ };
+}
+
+/* ИГРЫ */
+let secretNumber=0,clickScore=0,mathValue=0;
+function gamesUI(b){
+ b.innerHTML=`
+ <h2>🎮 Gurdini Games</h2>
+ <div class="app-grid">
+  <div class="card">
+   <h3>🎲 Угадай число</h3>
+   <p>От 1 до 100</p>
+   <input id="guessInput" type="number" placeholder="Число">
+   <button onclick="guessNumber()">Проверить</button>
+   <p id="guessResult"></p>
+   <button onclick="newGuess()">Новая игра</button>
+  </div>
+  <div class="card">
+   <h3>🖱️ Кликер</h3>
+   <h2 id="clickScore">0</h2>
+   <button onclick="clickGame()">КЛИК!</button>
+  </div>
+  <div class="card">
+   <h3>🧠 Математика</h3>
+   <div id="mathQuestion"></div>
+   <input id="mathAnswer" type="number" placeholder="Ответ">
+   <button onclick="checkMath()">Проверить</button>
+   <p id="mathResult"></p>
+   <button onclick="newMath()">Новый пример</button>
+  </div>
+ </div>`;
+ newGuess();newMath();
+}
+function newGuess(){
+ secretNumber=Math.floor(Math.random()*100)+1;
+ if($("guessResult"))$("guessResult").textContent="Новая загадка готова!";
+}
+function guessNumber(){
+ const n=Number($("guessInput").value);
+ $("guessResult").textContent=n===secretNumber?"🎉 Правильно!":n<secretNumber?"Больше!":"Меньше!";
+}
+function clickGame(){
+ clickScore++;
+ $("clickScore").textContent=clickScore;
+}
+function newMath(){
+ const a=Math.floor(Math.random()*20),b=Math.floor(Math.random()*20);
+ mathValue=a+b;
+ $("mathQuestion").textContent=`${a} + ${b} = ?`;
+ $("mathResult").textContent="";
+}
+function checkMath(){
+ $("mathResult").textContent=
+ Number($("mathAnswer").value)===mathValue?"Верно! 🎉":"Попробуй ещё!";
+}
+
+/* МОНИТОР */
+function monitorUI(b){
+ b.innerHTML=`
+ <h2>📊 Системный монитор</h2>
+ <div class="app-grid">
+  <div class="card"><h3>ОС</h3><h2>GURDINI 3.1</h2></div>
+  <div class="card"><h3>Время работы</h3><h2 id="uptime">0 сек.</h2></div>
+  <div class="card"><h3>Открытые окна</h3><h2 id="windowCount">0</h2></div>
+  <div class="card"><h3>Память JS</h3><h2 id="memory">Недоступно</h2></div>
+ </div>
+ <p class="muted">Показатели ограничены возможностями браузера.</p>`;
+ const start=Date.now();
+ const timer=setInterval(()=>{
+  if(!body("monitor")){clearInterval(timer);return}
+  $("uptime").textContent=Math.floor((Date.now()-start)/1000)+" сек.";
+  $("windowCount").textContent=Object.keys(windows).length;
+  if(performance.memory){
+   $("memory").textContent=Math.round(performance.memory.usedJSHeapSize/1048576)+" MB";
+  }
+ },1000);
+}
+
+/* БЛОКНОТ */
+function notesUI(b){
+ b.innerHTML=`
+ <h2>📝 Блокнот</h2>
+ <textarea id="notesText" style="width:100%;height:75%;resize:none"
+ placeholder="Начни писать...">${escapeHTML(appsData.notes||"")}</textarea>
+ <button onclick="saveNotes()">Сохранить</button>`;
+}
+function saveNotes(){
+ appsData.notes=$("notesText").value;
+ save();notify("Заметка сохранена");
+}
+
+/* МАГАЗИН */
+const STORE=[
+ {id:"clockapp",name:"Gurdini Clock",icon:"🕒",desc:"Цифровые часы"},
+ {id:"aboutapp",name:"About Gurdini",icon:"💠",desc:"Информация о системе"},
+ {id:"paintapp",name:"Gurdini Paint",icon:"🎨",desc:"Рисовалка"}
+];
+function storeUI(b){
+ b.innerHTML=`
+ <h2>🏪 Gurdini Store</h2>
+ <p class="muted">Встроенный магазин приложений</p>
+ <div class="app-grid">
+ ${STORE.map(a=>`
+  <div class="card">
+   <h2>${a.icon}</h2><h3>${a.name}</h3>
+   <p class="muted">${a.desc}</p>
+   <button onclick="installStoreApp('${a.id}')">
+   ${installed.includes(a.id)?"Установлено":"Установить"}
+   </button>
+  </div>`).join("")}
+ </div>
+ <hr>
+ <h3>📦 Установка .gapp</h3>
+ <p class="muted">JSON-пакет приложения Gurdini.</p>
+ <input type="file" id="gappFile" accept=".gapp,.json">
+ <button onclick="installGapp()">Установить</button>`;
+}
+function installStoreApp(id){
+ if(installed.includes(id)){alert("Уже установлено");return}
+ const a=STORE.find(x=>x.id===id);
+ installed.push(id);
+ customApps[id]={
+  name:a.name,
+  description:a.desc,
+  content:"Приложение установлено в Gurdini OS."
+ };
+ save();notify("Установлено: "+a.name);
+ renderApp("store");renderDesktop();
+}
+function installGapp(){
+ const f=$("gappFile").files[0];
+ if(!f){alert("Выбери файл");return}
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const app=JSON.parse(reader.result);
+   if(!app.id||!app.name)throw 0;
+   const id=String(app.id).replace(/[^a-z0-9_-]/gi,"");
+   if(!id)throw 0;
+   customApps[id]={
+    name:String(app.name),
+    description:String(app.description||""),
+    content:String(app.content||"Приложение Gurdini")
+   };
+   installed.push(id);
+   installed=[...new Set(installed)];
+   save();notify("Установлено: "+app.name);
+   renderApp("store");renderDesktop();
+   alert("Приложение установлено!");
+  }catch{alert("Неверный формат .gapp")}
+ };
+ reader.readAsText(f);
+}
+
+/* ПРОФИЛЬ */
+function profileUI(b){
+ b.innerHTML=`
+ <h2>👤 Профиль</h2>
+ <div class="card">
+  <h3>Текущий пользователь</h3>
+  <p>${escapeHTML(currentUser)}</p>
+  <input id="profileName" placeholder="Новое имя">
+  <button onclick="changeUser()">Сменить имя</button>
+ </div>
+ <div class="card">
+  <h3>Сеанс</h3>
+  <button onclick="lockScreen()">Заблокировать экран</button>
+  <button onclick="notify('Добро пожаловать!')">Тест уведомления</button>
+ </div>
+ <p class="muted">Профили используют общие файлы и настройки.</p>`;
+}
+function changeUser(){
+ const n=$("profileName").value.trim();
+ if(!n)return;
+ currentUser=n;
+ localStorage.setItem("g_user",n);
+ renderDesktop();notify("Имя пользователя изменено");
+ renderApp("profile");
+}
+
+/* КОНТЕКСТНОЕ МЕНЮ */
+document.addEventListener("contextmenu",e=>{
+ if(e.target.closest(".window"))return;
+ e.preventDefault();
+ $("startMenu").style.display="block";
+});
+document.addEventListener("click",e=>{
+ if(!e.target.closest("#startMenu")&&!e.target.closest("#startBtn")){
+  $("startMenu").style.display="none";
+ }
+});
+
+/* ИЗМЕНЕНИЕ РАЗМЕРА ЭКРАНА */
+window.addEventListener("resize",()=>{
+ if(isMobile()){
+  Object.values(windows).forEach(w=>{
+   w.style.left="0";w.style.top="0";
+   w.style.width="100%";
+   w.style.height="calc(100% - 68px)";
+  });
+ }
+});
+
+/* ЗАПУСК */
+function startup(){
+ const messages=[
+  "Loading Gurdini Kernel...",
+  "Initializing Hybrid Interface...",
+  "Loading applications...",
+  "Starting user session..."
+ ];
+ let i=0;
+ const timer=setInterval(()=>{
+  $("bootText").textContent=messages[i++];
+  if(i>=messages.length){
+   clearInterval(timer);
+   setTimeout(()=>{
+    $("boot").style.display="none";
+    changeWallpaper(wallpaper);
+    renderDesktop();
+    notify("GURDINI OS 3.1 успешно запущена");
+   },350);
+  }
+ },450);
+}
+startup();
+
+</script>
+</body>
+</html>
